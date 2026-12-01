@@ -1,6 +1,6 @@
 /** Import batches + samples — Drizzle/Turso (FEAT-009). */
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, count, eq, gte, inArray, lte } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { getDb } from "@/db/client";
 import { importBatches, importedSamples } from "@/db/schema";
@@ -178,6 +178,45 @@ export async function listImportedSamples(
   }));
 }
 
+/**
+ * Imported samples for some metrics within an inclusive America/New_York
+ * calendar window. Filters in SQL (recorded_at is `YYYY-MM-DDTHH:mm:ss`
+ * wall-clock, so string range = date range) and rides the existing
+ * (account_id, metric_key, recorded_at, value) index — instead of pulling
+ * every imported row and filtering in JS.
+ */
+export async function listImportedSamplesInWindow(
+  accountId: string,
+  metricKeys: readonly string[],
+  startDate: string,
+  endDate: string
+): Promise<ImportedSample[]> {
+  if (metricKeys.length === 0 || startDate > endDate) return [];
+  const db = await getDb();
+  const rows = await db
+    .select()
+    .from(importedSamples)
+    .where(
+      and(
+        eq(importedSamples.accountId, accountId),
+        inArray(importedSamples.metricKey, [...metricKeys]),
+        gte(importedSamples.recordedAt, startDate),
+        // "~" sorts after every time suffix, so this includes all of endDate.
+        lte(importedSamples.recordedAt, `${endDate}~`)
+      )
+    );
+  return rows.map((r) => ({
+    id: r.id,
+    accountId: r.accountId,
+    importBatchId: r.importBatchId,
+    metricKey: r.metricKey,
+    value: r.value,
+    unit: r.unit,
+    recordedAt: r.recordedAt,
+    createdAt: r.createdAt,
+  }));
+}
+
 /** One row per file batch (Import History cards). */
 export async function listImportBatches(
   accountId: string
@@ -208,8 +247,12 @@ export async function listImportBatches(
 }
 
 export async function countImportedRecords(accountId: string): Promise<number> {
-  const samples = await listImportedSamples(accountId);
-  return samples.length;
+  const db = await getDb();
+  const [row] = await db
+    .select({ n: count() })
+    .from(importedSamples)
+    .where(eq(importedSamples.accountId, accountId));
+  return Number(row?.n ?? 0);
 }
 
 export async function countSamplesInBatch(batchId: string): Promise<number> {

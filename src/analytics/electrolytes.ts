@@ -2,7 +2,7 @@
  * Electrolytes tab — With / Without comparison cards (REQ-20 / Figma 62967:5991).
  */
 
-import { listImportedSamples } from "../import/store";
+import { listImportedSamplesInWindow } from "../import/store";
 import {
   calendarDateFromRecordedAt,
   listManualLogsForAccount,
@@ -110,32 +110,30 @@ async function cohortCard(
       cohortDays.has(calendarDateFromRecordedAt(e.recordedAt))
   );
 
+  // One windowed query for all three imported metrics (was three full loads).
+  const sortedDays = [...cohortDays].sort();
+  const cohortSamples =
+    sortedDays.length === 0
+      ? []
+      : (
+          await listImportedSamplesInWindow(
+            accountId,
+            ["heart_rate", "resting_heart_rate", "walking_heart_rate_average"],
+            sortedDays[0],
+            sortedDays[sortedDays.length - 1]
+          )
+        ).filter((s) => cohortDays.has(calendarDateFromRecordedAt(s.recordedAt)));
+  const valuesFor = (metricKey: string) =>
+    cohortSamples.filter((s) => s.metricKey === metricKey).map((s) => s.value);
+
   const hrValues = [
     ...bpLogs.map((e) => e.heartRate),
-    ...(await listImportedSamples(accountId))
-      .filter(
-        (s) =>
-          s.metricKey === "heart_rate" &&
-          cohortDays.has(calendarDateFromRecordedAt(s.recordedAt))
-      )
-      .map((s) => s.value),
+    ...valuesFor("heart_rate"),
   ];
 
-  const resting = (await listImportedSamples(accountId))
-    .filter(
-      (s) =>
-        s.metricKey === "resting_heart_rate" &&
-        cohortDays.has(calendarDateFromRecordedAt(s.recordedAt))
-    )
-    .map((s) => s.value);
+  const resting = valuesFor("resting_heart_rate");
 
-  const walking = (await listImportedSamples(accountId))
-    .filter(
-      (s) =>
-        s.metricKey === "walking_heart_rate_average" &&
-        cohortDays.has(calendarDateFromRecordedAt(s.recordedAt))
-    )
-    .map((s) => s.value);
+  const walking = valuesFor("walking_heart_rate_average");
 
   const avgSys = mean(bpLogs.map((e) => e.systolic));
   const avgDia = mean(bpLogs.map((e) => e.diastolic));

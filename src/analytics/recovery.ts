@@ -3,7 +3,7 @@
  * REQ-17 / Figma 62957:4735, 62959:4803.
  */
 
-import { listImportedSamples } from "../import/store";
+import { listImportedSamplesInWindow } from "../import/store";
 import { calendarDateFromRecordedAt } from "../log/store";
 import {
   rangeWindow,
@@ -116,14 +116,9 @@ async function importPointsInRange(
   endDate: string
 ): Promise<RecoveryPoint[]> {
   return sortPoints(
-    (await listImportedSamples(accountId))
-      .filter(
-        (s) =>
-          s.metricKey === metricKey &&
-          calendarDateFromRecordedAt(s.recordedAt) >= startDate &&
-          calendarDateFromRecordedAt(s.recordedAt) <= endDate
-      )
-      .map((s) => ({ recordedAt: s.recordedAt, value: s.value }))
+    (
+      await listImportedSamplesInWindow(accountId, [metricKey], startDate, endDate)
+    ).map((s) => ({ recordedAt: s.recordedAt, value: s.value }))
   );
 }
 

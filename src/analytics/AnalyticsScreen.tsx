@@ -41,7 +41,11 @@ import {
   TachycardiaBurdenChart,
   TachycardiaDayPieChart,
 } from "@/analytics/charts";
-import { shiftCalendarDate, shiftTachycardiaBurdenEndDate } from "@/analytics/cardio-chart";
+import {
+  shiftCalendarDate,
+  shiftTachycardiaBurdenEndDate,
+  TACHYCARDIA_BURDEN_DAYS,
+} from "@/analytics/cardio-chart";
 
 const CARD_RADIUS = `${ANALYTICS_CARD.radiusPx}px`;
 const CARD_SX = {
@@ -689,6 +693,22 @@ export function AnalyticsScreen({ initial }: AnalyticsScreenProps) {
     });
   }
 
+  /** Calendar pick on the burden week control: the chosen day starts the 7-day window. */
+  function onPickBurdenStart(startDate: string) {
+    if (!cardio || !/^\d{4}-\d{2}-\d{2}$/.test(startDate)) return;
+    // Server clamps to the latest complete week if the pick runs past yesterday.
+    const endDate = shiftCalendarDate(startDate, TACHYCARDIA_BURDEN_DAYS - 1);
+    startTransition(async () => {
+      setCardio(
+        await loadCardiovascularView({
+          range: cardio.range,
+          burdenDay: cardio.dayPie.calendarDate,
+          burdenEndDate: endDate,
+        })
+      );
+    });
+  }
+
   function onHrvRange(hrvRange: HrvRangeId) {
     startTransition(async () => {
       setRecovery(
@@ -942,19 +962,23 @@ export function AnalyticsScreen({ initial }: AnalyticsScreenProps) {
                 />
                 <AnalyticsDateControl
                   dateDisplay={cardio.burden.windowDisplay}
-                  calendarDate={cardio.burden.endDate}
+                  calendarDate={cardio.burden.startDate}
+                  maxDate={shiftCalendarDate(
+                    cardio.burden.latestEndDate,
+                    -(TACHYCARDIA_BURDEN_DAYS - 1)
+                  )}
                   prevLabel={cardio.chart3.prevWeekLabel}
                   nextLabel={cardio.chart3.nextWeekLabel}
-                  pickLabel={cardio.chart3.prevWeekLabel}
+                  pickLabel={cardio.chart3.pickStartLabel}
                   testIdPrefix="analytics-cardio-burden"
                   disabled={pending}
                   nextDisabled={
                     cardio.burden.endDate >= cardio.burden.latestEndDate
                   }
-                  enablePicker={false}
+                  enablePicker
                   onPrev={() => onShiftBurden("prev")}
                   onNext={() => onShiftBurden("next")}
-                  onPick={() => {}}
+                  onPick={onPickBurdenStart}
                 />
                 <TachycardiaBurdenChart series={cardio.burden} />
                 <SageCallout

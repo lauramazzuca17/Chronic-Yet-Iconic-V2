@@ -107,6 +107,7 @@ As a signed-in user, I want **Analytics** with four tabs so I can explore medica
 | analytics.cardio.chart3.helper | Share of heart rate readings in each bpm range | locked — owner 2026-08-31 stacked bands |
 | analytics.cardio.chart3.prev_week | Previous day | a11y — owner 2026-10-01 window slides one day |
 | analytics.cardio.chart3.next_week | Next day | a11y |
+| analytics.cardio.chart3.pick_start | Choose the week's start date | a11y — calendar picker sets window start |
 | analytics.cardio.chart3.band.low | 0–69 | locked |
 | analytics.cardio.chart3.band.mid | 70–84 | locked |
 | analytics.cardio.chart3.band.high | 85–95 | locked |

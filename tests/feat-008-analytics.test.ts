@@ -933,7 +933,7 @@ describe("FEAT-008 analytics", () => {
     ).toBeUndefined();
   });
 
-  it("AC-14: 7-day chart exposes prev/next arrows above the stacked bars", async () => {
+  it("AC-14: 7-day chart exposes prev/next arrows and a start-date calendar above the stacked bars", async () => {
     const { readFile } = await import("node:fs/promises");
     const screen = await readFile(
       new URL("../src/analytics/AnalyticsScreen.tsx", import.meta.url),
@@ -947,7 +947,9 @@ describe("FEAT-008 analytics", () => {
     expect(weekControl).toBeGreaterThan(-1);
     expect(weekControl).toBeLessThan(panel.indexOf("TachycardiaBurdenChart"));
     expect(panel).toContain("onShiftBurden");
-    expect(panel).toContain("enablePicker={false}");
+    // Calendar icon opens a date picker; the picked day starts the 7-day window.
+    expect(panel).toContain("onPick={onPickBurdenStart}");
+    expect(panel).toContain("calendarDate={cardio.burden.startDate}");
   });
 
   it("AC-13: daily Tachycardia Burden pie uses the same bands for one picked day", async () => {

@@ -4,7 +4,7 @@
  * Tooltips: BP sys/dia + time; HR `{n} bpm` + time (AC-7).
  */
 
-import { listImportedSamples } from "../import/store";
+import { listImportedSamplesInWindow } from "../import/store";
 import {
   calendarDateFromRecordedAt,
   listTodayEntries,
@@ -180,13 +180,14 @@ async function hrCandidates(
       metric: "heart_rate" as const,
     }));
 
-  const fromImport = (await listImportedSamples(accountId))
-    .filter(
-      (s) =>
-        s.metricKey === "heart_rate" &&
-        calendarDateFromRecordedAt(s.recordedAt) === calendarDate
+  const fromImport = (
+    await listImportedSamplesInWindow(
+      accountId,
+      ["heart_rate"],
+      calendarDate,
+      calendarDate
     )
-    .map((s) => ({
+  ).map((s) => ({
       recordedAt: s.recordedAt,
       value: s.value,
       metric: "heart_rate" as const,

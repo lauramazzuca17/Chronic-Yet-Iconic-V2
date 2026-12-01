@@ -3,10 +3,10 @@
  * REQ-17 / Figma 62953:4603, 62953:4604.
  */
 
-import { listImportedSamples } from "../import/store";
+import { listImportedSamplesInWindow } from "../import/store";
 import {
   calendarDateFromRecordedAt,
-  listTodayEntries,
+  listManualLogsForAccount,
   type BloodPressureLogEntry,
   type ManualLogEntry,
 } from "../log/store";
@@ -176,13 +176,11 @@ async function listEntriesInWindow(
   startDate: string,
   endDate: string
 ): Promise<ManualLogEntry[]> {
-  const out: ManualLogEntry[] = [];
-  let cursor = startDate;
-  while (cursor <= endDate) {
-    out.push(...(await listTodayEntries(accountId, cursor)));
-    cursor = shiftCalendarDate(cursor, 1);
-  }
-  return out;
+  // One load of the (small) manual-log tables, filtered to the window —
+  // previously this re-queried every table once per day in the range.
+  return (await listManualLogsForAccount(accountId)).filter((e) =>
+    inRange(calendarDateFromRecordedAt(e.recordedAt), startDate, endDate)
+  );
 }
 
 export function getChart2Card(): Chart2Card {
@@ -260,13 +258,14 @@ export async function buildBpHrOverlaySeries(input: {
     recordedAt: e.recordedAt,
     value: e.heartRate,
   }));
-  const hrImport = (await listImportedSamples(input.accountId))
-    .filter(
-      (s) =>
-        s.metricKey === "heart_rate" &&
-        inRange(calendarDateFromRecordedAt(s.recordedAt), startDate, endDate)
+  const hrImport = (
+    await listImportedSamplesInWindow(
+      input.accountId,
+      ["heart_rate"],
+      startDate,
+      endDate
     )
-    .map((s) => ({ recordedAt: s.recordedAt, value: s.value }));
+  ).map((s) => ({ recordedAt: s.recordedAt, value: s.value }));
 
   const hr = sortByTime([...hrManual, ...hrImport]);
 
@@ -289,21 +288,38 @@ function weekdayShort(calendarDate: string): string {
   }).format(new Date(Date.UTC(y, m - 1, d, 12)));
 }
 
-async function hrReadingsForDay(
+/**
+ * HR readings per calendar day across a window: manual BP-log HR first, then
+ * detailed-import `heart_rate` (same order as before). Two queries total for
+ * the whole window instead of two full loads per day.
+ */
+async function hrReadingsByDay(
   accountId: string,
-  calendarDate: string
-): Promise<number[]> {
-  const manual = (await listTodayEntries(accountId, calendarDate))
-    .filter((e): e is BloodPressureLogEntry => e.type === "blood_pressure")
-    .map((e) => e.heartRate);
-  const imported = (await listImportedSamples(accountId))
-    .filter(
-      (s) =>
-        s.metricKey === "heart_rate" &&
-        calendarDateFromRecordedAt(s.recordedAt) === calendarDate
-    )
-    .map((s) => s.value);
-  return [...manual, ...imported];
+  startDate: string,
+  endDate: string
+): Promise<Map<string, number[]>> {
+  const byDay = new Map<string, number[]>();
+  const push = (day: string, value: number) => {
+    const list = byDay.get(day);
+    if (list) list.push(value);
+    else byDay.set(day, [value]);
+  };
+  const manual = await listEntriesInWindow(accountId, startDate, endDate);
+  for (const e of manual) {
+    if (e.type === "blood_pressure") {
+      push(calendarDateFromRecordedAt(e.recordedAt), e.heartRate);
+    }
+  }
+  const imported = await listImportedSamplesInWindow(
+    accountId,
+    ["heart_rate"],
+    startDate,
+    endDate
+  );
+  for (const s of imported) {
+    push(calendarDateFromRecordedAt(s.recordedAt), s.value);
+  }
+  return byDay;
 }
 
 /** Seven complete days ending `endDate` (default yesterday). 100% stacked HR-band shares. */
@@ -318,10 +334,15 @@ export async function buildTachycardiaBurdenSeries(input: {
     input.today
   );
   const { startDate } = tachycardiaBurdenWindow(endDate);
+  const readingsByDay = await hrReadingsByDay(
+    input.accountId,
+    startDate,
+    endDate
+  );
   const days: TachycardiaDay[] = [];
   let cursor = startDate;
   while (cursor <= endDate) {
-    const readings = await hrReadingsForDay(input.accountId, cursor);
+    const readings = readingsByDay.get(cursor) ?? [];
     days.push({
       calendarDate: cursor,
       weekday: weekdayShort(cursor),
@@ -346,7 +367,14 @@ export async function buildTachycardiaDayPieSeries(input: {
   accountId: string;
   calendarDate: string;
 }): Promise<TachycardiaDayPieSeries> {
-  const readings = await hrReadingsForDay(input.accountId, input.calendarDate);
+  const readings =
+    (
+      await hrReadingsByDay(
+        input.accountId,
+        input.calendarDate,
+        input.calendarDate
+      )
+    ).get(input.calendarDate) ?? [];
   return {
     accountId: input.accountId,
     calendarDate: input.calendarDate,

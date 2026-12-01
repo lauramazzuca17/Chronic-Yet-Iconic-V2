@@ -38,6 +38,7 @@ const COPY = {
     "Share of heart rate readings in each bpm range",
   "analytics.cardio.chart3.prev_week": "Previous day",
   "analytics.cardio.chart3.next_week": "Next day",
+  "analytics.cardio.chart3.pick_start": "Choose the week's start date",
   "analytics.cardio.chart3.disclaimer_title": "Data Disclaimer",
   "analytics.cardio.chart3.disclaimer_body":
     "This chart is not a complete measure of tachycardia burden. Your Apple Watch does not provide continuous heart rate monitoring, and might not be worn at all times. Because of this, total time spent in tachycardia cannot be calculated.",
@@ -69,6 +70,8 @@ export type Chart3Card = {
   helper: string;
   prevWeekLabel: string;
   nextWeekLabel: string;
+  /** Calendar picker on the week control: choose the first day of the 7-day window. */
+  pickStartLabel: string;
   disclaimerTitle: string;
   disclaimerBody: string;
   bands: typeof HR_BURDEN_BANDS;
@@ -203,6 +206,7 @@ export function getChart3Card(): Chart3Card {
     helper: COPY["analytics.cardio.chart3.helper"],
     prevWeekLabel: COPY["analytics.cardio.chart3.prev_week"],
     nextWeekLabel: COPY["analytics.cardio.chart3.next_week"],
+    pickStartLabel: COPY["analytics.cardio.chart3.pick_start"],
     disclaimerTitle: COPY["analytics.cardio.chart3.disclaimer_title"],
     disclaimerBody: COPY["analytics.cardio.chart3.disclaimer_body"],
     bands: HR_BURDEN_BANDS,

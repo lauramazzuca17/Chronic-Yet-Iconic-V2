@@ -40,7 +40,7 @@ const COPY = {
   "analytics.cardio.chart3.next_week": "Next day",
   "analytics.cardio.chart3.disclaimer_title": "Data Disclaimer",
   "analytics.cardio.chart3.disclaimer_body":
-    "This chart is not a complete measure of tachycardia burden. Your Apple Watch does not provide continuous heart rate monitoring, and might not be worn at all times. Because of this, total time spent in tachycardia cannot be calculated.\n\nInstead, this chart shows the share of that day's heart rate readings in each bpm range (0–69, 70–84, 85–95, and 96+).",
+    "This chart is not a complete measure of tachycardia burden. Your Apple Watch does not provide continuous heart rate monitoring, and might not be worn at all times. Because of this, total time spent in tachycardia cannot be calculated.",
   "analytics.cardio.chart3_day.title": "Tachycardia Burden",
   "analytics.cardio.chart3_day.helper":
     "Share of that day's heart rate readings in each bpm range",

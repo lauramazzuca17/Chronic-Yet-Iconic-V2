@@ -112,7 +112,7 @@ As a signed-in user, I want **Analytics** with four tabs so I can explore medica
 | analytics.cardio.chart3.band.high | 85–95 | locked |
 | analytics.cardio.chart3.band.tachy | 96+ | locked |
 | analytics.cardio.chart3.disclaimer_title | Data Disclaimer | locked |
-| analytics.cardio.chart3.disclaimer_body | This chart is not a complete measure of tachycardia burden. Your Apple Watch does not provide continuous heart rate monitoring, and might not be worn at all times. Because of this, total time spent in tachycardia cannot be calculated.\n\nInstead, this chart shows the share of that day's heart rate readings in each bpm range (0–69, 70–84, 85–95, and 96+). | locked — owner 2026-08-31 stacked bands |
+| analytics.cardio.chart3.disclaimer_body | This chart is not a complete measure of tachycardia burden. Your Apple Watch does not provide continuous heart rate monitoring, and might not be worn at all times. Because of this, total time spent in tachycardia cannot be calculated. | locked — owner 2026-08-31 stacked bands |
 | analytics.cardio.chart3_day.title | Tachycardia Burden | locked — owner 2026-08-31 daily pie |
 | analytics.cardio.chart3_day.helper | Share of that day's heart rate readings in each bpm range | locked |
 | analytics.cardio.chart3_day.empty | No heart rate readings for this day. | locked |

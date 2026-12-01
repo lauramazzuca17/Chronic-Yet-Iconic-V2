@@ -38,9 +38,23 @@ import type { MedicationImpactSeries } from "@/analytics/medication-series";
 import type { BpHrOverlaySeries, TachycardiaBurdenSeries } from "@/analytics/cardiovascular";
 import type { RecoverySeries } from "@/analytics/recovery";
 
-const TEAL = "#0B4041";
-const ACCENT = "#8B7E66";
-const MUTED = "#5c5c60";
+/** Solace chart palette: Moss primary series, Forest ink secondary. */
+const TEAL = "#6e8a3e";
+const ACCENT = "#1e2617";
+const MUTED = "#5b6450";
+const GRID = "#e4e9da";
+const TOOLTIP_STYLE = {
+  contentStyle: {
+    background: "#ffffff",
+    border: "1px solid #e4e9da",
+    borderRadius: 12,
+    boxShadow: "0px 12px 32px 0px rgba(30, 38, 23, 0.1)",
+    fontSize: 12,
+    color: "#1e2617",
+  },
+  labelStyle: { color: "#1e2617", fontWeight: 600 },
+  itemStyle: { color: "#1e2617" },
+} as const;
 
 function ChartFrame({
   testId,
@@ -167,7 +181,7 @@ export function MedicationImpactChart({
       <Box sx={{ width: "100%", height: ANALYTICS_CHART_FRAME.heightPx }}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 12, right: 12, left: 0, bottom: 8 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#d1d1d6" />
+            <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false} />
             <XAxis dataKey="key" tick={{ fontSize: 11, fill: MUTED }} />
             <YAxis
               domain={[yMin, yMax]}
@@ -239,7 +253,7 @@ export function BpHrOverlayChart({ series }: { series: BpHrOverlaySeries }) {
       <Box sx={{ width: "100%", height: ANALYTICS_CHART_FRAME.heightPx }}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={view.rows} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#d1d1d6" />
+            <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false} />
             <XAxis
               type="number"
               dataKey="x"
@@ -251,6 +265,7 @@ export function BpHrOverlayChart({ series }: { series: BpHrOverlaySeries }) {
             />
             <YAxis domain={[50, 190]} tick={{ fontSize: 11, fill: MUTED }} width={36} />
             <Tooltip
+              {...TOOLTIP_STYLE}
               labelFormatter={(label) =>
                 formatBpHrOverlayTooltipLabel(Number(label), series.range)
               }
@@ -300,7 +315,7 @@ export function TachycardiaBurdenChart({
         <Box sx={{ width: "100%", height: ANALYTICS_CHART_FRAME.heightPx }}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 16, right: 8, left: 8, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#d1d1d6" />
+              <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false} />
               <XAxis dataKey="weekday" tick={{ fontSize: 11, fill: MUTED }} />
               <YAxis
                 domain={[0, 100]}
@@ -311,6 +326,7 @@ export function TachycardiaBurdenChart({
                 allowDecimals={false}
               />
               <Tooltip
+                {...TOOLTIP_STYLE}
                 formatter={(value, name) => [
                   `${Math.round(Number(value ?? 0))}%`,
                   String(name),
@@ -468,6 +484,7 @@ export function TachycardiaDayPieChart({
                 ))}
               </Pie>
               <Tooltip
+                {...TOOLTIP_STYLE}
                 formatter={(value) => `${Math.round(Number(value ?? 0))}%`}
               />
             </PieChart>
@@ -528,10 +545,10 @@ export function RecoveryLineChart({
       <Box sx={{ width: "100%", height: ANALYTICS_CHART_FRAME.heightPx }}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#d1d1d6" />
+            <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false} />
             <XAxis dataKey="t" tick={{ fontSize: 10, fill: MUTED }} />
             <YAxis tick={{ fontSize: 11, fill: MUTED }} width={36} />
-            <Tooltip />
+            <Tooltip {...TOOLTIP_STYLE} />
             <Line
               type="monotone"
               dataKey="value"

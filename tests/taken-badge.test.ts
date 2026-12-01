@@ -21,7 +21,7 @@ describe("TakenBadge", () => {
     expect(TAKEN_BADGE.xSrc).toBe("/icons/x-square.svg");
   });
 
-  it("Home DashboardScreen and Log electrolytes both import TakenBadge", async () => {
+  it("Log electrolytes uses TakenBadge; Solace Home shows electrolytes as a recap tile", async () => {
     const home = await readFile(
       new URL("../src/dashboard/DashboardScreen.tsx", import.meta.url),
       "utf8",
@@ -30,7 +30,8 @@ describe("TakenBadge", () => {
       new URL("../src/log/LogScreen.tsx", import.meta.url),
       "utf8",
     );
-    expect(home).toContain('from "@/components/TakenBadge"');
+    // Solace Home (Figma 12006:3331) renders electrolytes as a recap tile.
+    expect(home).toContain('testId="dashboard-electrolytes-badge"');
     expect(home).not.toContain("function TakenBadge");
     expect(log).toContain('from "@/components/TakenBadge"');
     expect(log).toContain("<TakenBadge");

@@ -6,7 +6,18 @@ import {
   datetimeLocalNowInNewYork,
 } from "@/log/timezone";
 
-export default async function LogPage() {
+import { getManualLogTypes, type ManualLogType } from "@/log/types";
+
+export default async function LogPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ type?: string | string[] }>;
+}) {
+  const { type } = await searchParams;
+  const requested = Array.isArray(type) ? type[0] : type;
+  const initialType = getManualLogTypes().find((t) => t === requested) as
+    | ManualLogType
+    | undefined;
   const session = await requireSession();
   const day = calendarDateInNewYork();
   const entries = await listTodayEntries(session.accountId, day);
@@ -19,6 +30,7 @@ export default async function LogPage() {
       waterTotalOz={waterTotalOz}
       electrolyteBlocked={electrolyteBlocked}
       initialRecordedAt={datetimeLocalNowInNewYork()}
+      initialType={initialType}
     />
   );
 }

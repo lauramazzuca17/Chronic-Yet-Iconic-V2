@@ -82,7 +82,7 @@ updated: 2026-08-31
 | analytics.cardio.chart3.band.high | 85–95 | Stacked bar (orange) |
 | analytics.cardio.chart3.band.tachy | 96+ | Stacked bar (red) |
 | analytics.cardio.chart3.disclaimer_title | Data Disclaimer | Figma 62953-4604 |
-| analytics.cardio.chart3.disclaimer_body | This chart is not a complete measure of tachycardia burden. Your Apple Watch does not provide continuous heart rate monitoring, and might not be worn at all times. Because of this, total time spent in tachycardia cannot be calculated.\n\nInstead, this chart shows the share of that day's heart rate readings in each bpm range (0–69, 70–84, 85–95, and 96+). | Owner 2026-08-31 stacked bands |
+| analytics.cardio.chart3.disclaimer_body | This chart is not a complete measure of tachycardia burden. Your Apple Watch does not provide continuous heart rate monitoring, and might not be worn at all times. Because of this, total time spent in tachycardia cannot be calculated. | Owner 2026-08-31 stacked bands |
 | analytics.cardio.chart3_day.title | Tachycardia Burden | Owner 2026-08-31 daily pie (same title as 7-day) |
 | analytics.cardio.chart3_day.helper | Share of that day's heart rate readings in each bpm range | Owner 2026-08-31 daily pie |
 | analytics.cardio.chart3_day.empty | No heart rate readings for this day. | Daily pie empty |

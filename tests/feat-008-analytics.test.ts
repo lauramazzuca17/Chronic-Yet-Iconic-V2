@@ -659,7 +659,8 @@ describe("FEAT-008 analytics", () => {
       "Share of heart rate readings in each bpm range"
     );
     expect(chart3.disclaimerTitle).toBe("Data Disclaimer");
-    expect(chart3.disclaimerBody).toContain("0–69, 70–84, 85–95, and 96+");
+    expect(chart3.disclaimerBody).toContain("cannot be calculated");
+    expect(chart3.disclaimerBody).not.toContain("Instead, this chart shows");
     expect(chart3.disclaimerBody).not.toContain("100 bpm threshold");
     expect(chart3.bands.map((b) => b.id)).toEqual([
       "low",

@@ -12,9 +12,9 @@ describe("Analytics visual layout", () => {
       "../src/analytics/layout"
     );
     const chip = getAnalyticsChipLayout();
-    expect(chip.selectedBg).toBe("#839755");
+    expect(chip.selectedBg).toBe("#9eb567");
     expect(chip.unselectedBg).toBe("#0b4041");
-    expect(chip.selectedColor).toBe("#ffffff");
+    expect(chip.selectedColor).toBe("#1e2617");
     expect(chip.unselectedColor).toBe("#ffffff");
     expect(chip.gapPx).toBe(8);
     expect(chip.padLeftPx).toBe(16);
@@ -46,12 +46,12 @@ describe("Analytics visual layout", () => {
       getAnalyticsChartFrameLayout,
     } = await import("../src/analytics/layout");
     const card = getAnalyticsCardLayout();
-    expect(card.radiusPx).toBe(10);
+    expect(card.radiusPx).toBe(22);
     expect(card.padPx).toBe(16);
     expect(card.gapPx).toBe(26);
     expect(card.titleSizePx).toBe(16);
     expect(card.helperSizePx).toBe(12);
-    expect(card.helperColor).toBe("#5c5c60");
+    expect(card.helperColor).toBe("#5b6450");
 
     const date = getAnalyticsDateControlLayout();
     expect(date.heightPx).toBe(32);
@@ -76,9 +76,9 @@ describe("Analytics visual layout", () => {
 
     const chart = getAnalyticsChartFrameLayout();
     expect(chart.heightPx).toBe(180);
-    expect(chart.bg).toBe("#f2f2f7");
-    expect(chart.border).toBe("#d1d1d6");
-    expect(chart.borderStyle).toBe("dashed");
+    expect(chart.bg).toBe("#f6f8f1");
+    expect(chart.border).toBe("#e4e9da");
+    expect(chart.borderStyle).toBe("solid");
   });
 
   it("Figma date-control and select chevron assets exist", () => {
@@ -120,9 +120,9 @@ describe("Analytics visual layout", () => {
       await import("../src/analytics/layout");
     const sw = getAnalyticsRangeSwitchLayout();
     expect(sw.padPx).toBe(4);
-    expect(sw.border).toBe("#d1d1d6");
+    expect(sw.border).toBe("#e4e9da");
     expect(sw.radiusPx).toBe(100);
-    expect(sw.selectedBg).toBe("#0b4041");
+    expect(sw.selectedBg).toBe("#1e2617");
     expect(sw.selectedColor).toBe("#ffffff");
     expect(sw.idleBg).toBe("#ffffff");
     expect(sw.idleColor).toBe("#1d1b20");

@@ -192,6 +192,8 @@ export type LogScreenProps = {
   electrolyteBlocked: boolean;
   /** Server-provided default so Date & Time does not hydrate-mismatch. */
   initialRecordedAt: string;
+  /** Preselects a form when opened from Home / Quick Log menu (`/log?type=`). */
+  initialType?: ManualLogType;
 };
 
 export function LogScreen({
@@ -199,10 +201,11 @@ export function LogScreen({
   waterTotalOz,
   electrolyteBlocked,
   initialRecordedAt,
+  initialType,
 }: LogScreenProps) {
   const router = useRouter();
   const [selectedType, setSelectedType] =
-    useState<ManualLogType>("symptom");
+    useState<ManualLogType>(initialType ?? "symptom");
   const [recordedAt, setRecordedAt] = useState(initialRecordedAt);
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);

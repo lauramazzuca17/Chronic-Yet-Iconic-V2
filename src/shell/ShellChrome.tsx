@@ -15,6 +15,7 @@ import {
 } from "@/shell/chrome";
 import { ANALYTICS_BODY_BG } from "@/analytics/layout";
 import { LOG_BODY_BG } from "@/log/layout";
+import { SOLACE } from "@/styles/solace";
 
 const NAV_ICONS: Record<string, string> = {
   home: "/icons/nav-home.svg",
@@ -36,6 +37,8 @@ export function ShellChrome({ children }: { children: ReactNode }) {
   const scrolled = getScrolledHeaderChrome(isScrolled);
   const headerLayout = getShellHeaderLayout();
   const navLayout = getShellNavLayout();
+  // Solace Home draws its own greeting header on a Linen background.
+  const isHome = pathname === "/";
 
   useEffect(() => {
     const scrollEl = contentRef.current;
@@ -52,8 +55,8 @@ export function ShellChrome({ children }: { children: ReactNode }) {
       style={{
         height: "100dvh",
         overflow: "hidden",
-        backgroundColor: "#0b4041",
-        backgroundImage: 'url("/images/login-pond.png")',
+        backgroundColor: isHome ? SOLACE.linen : "#0b4041",
+        backgroundImage: isHome ? "none" : 'url("/images/login-pond.png")',
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",
@@ -73,6 +76,7 @@ export function ShellChrome({ children }: { children: ReactNode }) {
           overflow: "hidden",
         }}
       >
+        {isHome ? null : (
         <header
           style={{
             position: "relative",
@@ -145,6 +149,7 @@ export function ShellChrome({ children }: { children: ReactNode }) {
             {header.subtitle}
           </p>
         </header>
+        )}
 
         <div
           ref={contentRef}
@@ -176,86 +181,100 @@ export function ShellChrome({ children }: { children: ReactNode }) {
             zIndex: navLayout.zIndex,
             boxSizing: "border-box",
             display: "flex",
-            alignItems: "stretch",
             justifyContent: "center",
-            height: navLayout.barHeightPx,
-            paddingBottom: "env(safe-area-inset-bottom)",
-            background: nav.barBackground,
+            // Figma wrapper: px 23 / py 8. Narrow phones (<400px) tighten the
+            // side padding so all five tabs fit without wrapping.
+            paddingTop: navLayout.outerPadYPx,
+            paddingBottom: `calc(${navLayout.outerPadYPx}px + env(safe-area-inset-bottom))`,
+            paddingInline: `clamp(8px, calc((100vw - 352px) / 2), ${navLayout.outerPadXPx}px)`,
             width: "100%",
             maxWidth: phone.maxContentWidthPx,
             marginInline: "auto",
+            pointerEvents: "none",
           }}
         >
-          {nav.items.map((item) => {
-            const active = pathname === item.href;
-            const chrome = getActiveNavItemChrome(active);
-            const iconSrc = NAV_ICONS[item.id] ?? NAV_ICONS.home;
-            return (
-              <Link
-                key={item.id}
-                href={item.href}
-                style={{
-                  flex: 1,
-                  minWidth: 0,
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: navLayout.itemGapPx,
-                  textDecoration: "none",
-                  color: "#ffffff",
-                  paddingTop: 8,
-                  paddingBottom: 8,
-                  boxSizing: "border-box",
-                }}
-              >
-                <span
-                  aria-hidden
+          <div
+            style={{
+              pointerEvents: "auto",
+              display: "flex",
+              alignItems: "center",
+              gap: navLayout.pillGapPx,
+              padding: navLayout.pillPadPx,
+              background: nav.barBackground,
+              border: `1px solid ${nav.barBorder}`,
+              borderRadius: 999,
+              boxShadow: nav.barShadow,
+              boxSizing: "border-box",
+              maxWidth: "100%",
+            }}
+          >
+            {nav.items.map((item) => {
+              const active = pathname === item.href;
+              const chrome = getActiveNavItemChrome(active);
+              const iconSrc = NAV_ICONS[item.id] ?? NAV_ICONS.home;
+              return (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  aria-label={item.label}
+                  aria-current={active ? "page" : undefined}
                   style={{
-                    display: "inline-flex",
+                    flexShrink: 0,
+                    display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    width: navLayout.iconStateWidthPx,
-                    height: navLayout.iconStateHeightPx,
-                    borderRadius: chrome.showPill
-                      ? chrome.pillBorderRadiusPx
-                      : 16,
-                    background: chrome.showPill
-                      ? (chrome.pillBackground ?? undefined)
-                      : "transparent",
+                    gap: navLayout.activeGapPx,
+                    height: chrome.showPill
+                      ? navLayout.activeHeightPx
+                      : navLayout.idleSizePx,
+                    width: chrome.showPill ? "auto" : navLayout.idleSizePx,
+                    paddingLeft: chrome.showPill ? navLayout.activePadLeftPx : 0,
+                    paddingRight: chrome.showPill
+                      ? navLayout.activePadRightPx
+                      : 0,
+                    borderRadius: chrome.pillBorderRadiusPx,
+                    background: chrome.pillBackground ?? "transparent",
+                    textDecoration: "none",
+                    boxSizing: "border-box",
+                    transition: "background 200ms ease",
                   }}
                 >
-                  <img
-                    src={iconSrc}
-                    alt=""
-                    width={20}
-                    height={16}
+                  {/* Same app icons, tinted with a CSS mask to the Solace colours */}
+                  <span
+                    aria-hidden
                     style={{
-                      width: 20,
-                      height: "auto",
-                      maxHeight: 16,
-                      objectFit: "contain",
                       display: "block",
+                      flexShrink: 0,
+                      width: navLayout.iconSizePx,
+                      height: navLayout.iconSizePx,
+                      backgroundColor: chrome.iconColor,
+                      WebkitMaskImage: `url(${iconSrc})`,
+                      maskImage: `url(${iconSrc})`,
+                      WebkitMaskRepeat: "no-repeat",
+                      maskRepeat: "no-repeat",
+                      WebkitMaskPosition: "center",
+                      maskPosition: "center",
+                      WebkitMaskSize: "contain",
+                      maskSize: "contain",
                     }}
                   />
-                </span>
-                {chrome.labelBelowPill ? (
-                  <span
-                    style={{
-                      fontSize: navLayout.labelFontSizePx,
-                      fontWeight: 500,
-                      lineHeight: `${navLayout.labelLineHeightPx}px`,
-                      letterSpacing: navLayout.labelTrackingPx,
-                      textAlign: "center",
-                      color: "#ffffff",
-                    }}
-                  >
-                    {item.label}
-                  </span>
-                ) : null}
-              </Link>
-            );
-          })}
+                  {chrome.showLabel ? (
+                    <span
+                      style={{
+                        fontSize: navLayout.labelFontSizePx,
+                        fontWeight: navLayout.labelFontWeight,
+                        lineHeight: "normal",
+                        color: "#ffffff",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      {item.label}
+                    </span>
+                  ) : null}
+                </Link>
+              );
+            })}
+          </div>
         </nav>
       </div>
     </div>

@@ -16,8 +16,9 @@ export const ANALYTICS_CHIP = {
   fontSizePx: 14,
   lineHeightPx: 18,
   radiusPx: 100,
-  selectedBg: "#839755",
-  selectedColor: "#ffffff",
+  /** Solace: Sage chip with Forest ink text. */
+  selectedBg: "#9eb567",
+  selectedColor: "#1e2617",
   unselectedBg: "#0b4041",
   unselectedColor: "#ffffff",
   visualMinHeightPx: 26,
@@ -27,18 +28,19 @@ export const ANALYTICS_CHIP = {
 } as const;
 
 export const ANALYTICS_CARD = {
-  radiusPx: 10,
+  /** Solace cards: 20–28px radius. */
+  radiusPx: 22,
   padPx: 16,
   gapPx: 26,
   introGapPx: 14,
   controlsGapPx: 16,
   titleSizePx: 16,
   titleLineHeightPx: 20,
-  titleWeight: 500,
-  titleColor: "#000000",
+  titleWeight: 600,
+  titleColor: "#1e2617",
   helperSizePx: 12,
   helperLineHeightPx: 18,
-  helperColor: "#5c5c60",
+  helperColor: "#5b6450",
   helperGapPx: 4,
 } as const;
 
@@ -89,10 +91,11 @@ export const ANALYTICS_PILL_SELECT = {
 
 export const ANALYTICS_CHART_FRAME = {
   heightPx: 180,
-  radiusPx: 10,
-  bg: "#f2f2f7",
-  border: "#d1d1d6",
-  borderStyle: "dashed",
+  /** Solace: Linen plot well, soft border. */
+  radiusPx: 16,
+  bg: "#f6f8f1",
+  border: "#e4e9da",
+  borderStyle: "solid",
 } as const;
 
 export const ANALYTICS_PANEL_PAD = {
@@ -109,9 +112,9 @@ export const ANALYTICS_CARDIO = {
 /** Switch Group `62915:2439` — Today / Last 7 / Last 30. */
 export const ANALYTICS_RANGE_SWITCH = {
   padPx: 4,
-  border: "#d1d1d6",
+  border: "#e4e9da",
   radiusPx: 100,
-  selectedBg: "#0b4041",
+  selectedBg: "#1e2617",
   selectedColor: "#ffffff",
   idleBg: "#ffffff",
   idleColor: "#1d1b20",

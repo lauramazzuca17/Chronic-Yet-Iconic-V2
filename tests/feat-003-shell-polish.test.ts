@@ -15,21 +15,25 @@ describe("FEAT-003 shell polish", () => {
       "Analytics",
       "Import",
     ]);
-    expect(chrome.barBackground).toBe("rgba(11, 64, 65, 0.8)");
+    // Solace pill tab bar (Figma 8009:2493)
+    expect(chrome.barBackground).toBe("#ffffff");
+    expect(chrome.barBorder).toBe("#e4e9da");
   });
 
-  it("AC-2: active nav icon uses pill #082E33 @ 80%", async () => {
+  it("AC-2: active tab is a Forest ink pill with its label; idle tabs are icon-only", async () => {
     const { getActiveNavItemChrome } = await import("../src/shell/chrome");
 
     const active = getActiveNavItemChrome(true);
     expect(active.showPill).toBe(true);
-    expect(active.pillBackground).toBe("rgba(8, 46, 51, 0.8)");
-    expect(active.pillBorderRadiusPx).toBe(16);
-    expect(active.labelBelowPill).toBe(true);
+    expect(active.pillBackground).toBe("#1e2617");
+    expect(active.pillBorderRadiusPx).toBe(999);
+    expect(active.showLabel).toBe(true);
+    expect(active.iconColor).toBe("#c9dca0");
 
     const inactive = getActiveNavItemChrome(false);
     expect(inactive.showPill).toBe(false);
-    expect(inactive.labelBelowPill).toBe(true);
+    expect(inactive.showLabel).toBe(false);
+    expect(inactive.iconColor).toBe("#949c88");
   });
 
   it("AC-3: header exposes eyebrow, title, subtitle, Sign out", async () => {
@@ -99,12 +103,13 @@ describe("FEAT-003 shell polish", () => {
     expect(layout.signOutIconSrc).toBe("/icons/sign-out.svg");
   });
 
-  it("nav layout: 64px bar and label medium tokens", async () => {
+  it("nav layout: Solace pill metrics (52px active, 45px idle, 15px label)", async () => {
     const { getShellNavLayout } = await import("../src/shell/chrome");
     const layout = getShellNavLayout();
-    expect(layout.barHeightPx).toBe(64);
-    expect(layout.labelFontSizePx).toBe(12);
-    expect(layout.iconStateWidthPx).toBe(46);
+    expect(layout.barHeightPx).toBe(84);
+    expect(layout.activeHeightPx).toBe(52);
+    expect(layout.idleSizePx).toBe(45);
+    expect(layout.labelFontSizePx).toBe(15);
   });
 
   it("nav layout: fixed bar so Log (and siblings) stay tappable", async () => {

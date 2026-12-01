@@ -3,9 +3,18 @@ import { getAppShellNav, getShellPageTitle, type ShellNavItem } from "./nav";
 /** Design brief: bottom nav bar `#0B4041` @ 80%. */
 export const SHELL_BAR_FILL = "rgba(11, 64, 65, 0.8)";
 
-/** Design brief: active nav icon pill `#082E33` @ 80%, ~16px radius. */
-export const SHELL_ACTIVE_PILL_FILL = "rgba(8, 46, 51, 0.8)";
-export const SHELL_ACTIVE_PILL_RADIUS_PX = 16;
+/**
+ * Solace pill tab bar (Figma tab-bar 8009:2493): white floating pill,
+ * active item = Forest ink pill with icon + label; idle = 45px icon circle.
+ */
+export const SHELL_NAV_PILL_FILL = "#ffffff";
+export const SHELL_NAV_PILL_BORDER = "#e4e9da";
+export const SHELL_NAV_PILL_SHADOW = "0px 12px 32px 0px rgba(30, 38, 23, 0.1)";
+export const SHELL_ACTIVE_PILL_FILL = "#1e2617";
+export const SHELL_ACTIVE_PILL_RADIUS_PX = 999;
+/** Icon tints sampled from the Figma render (active leaf / idle glyphs). */
+export const SHELL_NAV_ICON_ACTIVE = "#c9dca0";
+export const SHELL_NAV_ICON_IDLE = "#949c88";
 
 /** Sign out icon color from design brief / login CTA orange. */
 export const SHELL_SIGN_OUT_COLOR = "#f08429";
@@ -23,7 +32,9 @@ const HEADER_COPY = {
 } as const;
 
 export type BottomNavChrome = {
-  barBackground: typeof SHELL_BAR_FILL;
+  barBackground: typeof SHELL_NAV_PILL_FILL;
+  barBorder: typeof SHELL_NAV_PILL_BORDER;
+  barShadow: typeof SHELL_NAV_PILL_SHADOW;
   items: ShellNavItem[];
 };
 
@@ -31,7 +42,9 @@ export type ActiveNavItemChrome = {
   showPill: boolean;
   pillBackground: typeof SHELL_ACTIVE_PILL_FILL | null;
   pillBorderRadiusPx: number;
-  labelBelowPill: true;
+  /** Solace: only the active tab shows its label (inside the pill). */
+  showLabel: boolean;
+  iconColor: typeof SHELL_NAV_ICON_ACTIVE | typeof SHELL_NAV_ICON_IDLE;
 };
 
 export type ShellHeaderChrome = {
@@ -45,7 +58,9 @@ export type ShellHeaderChrome = {
 
 export function getBottomNavChrome(): BottomNavChrome {
   return {
-    barBackground: SHELL_BAR_FILL,
+    barBackground: SHELL_NAV_PILL_FILL,
+    barBorder: SHELL_NAV_PILL_BORDER,
+    barShadow: SHELL_NAV_PILL_SHADOW,
     items: getAppShellNav(),
   };
 }
@@ -56,14 +71,16 @@ export function getActiveNavItemChrome(isActive: boolean): ActiveNavItemChrome {
       showPill: true,
       pillBackground: SHELL_ACTIVE_PILL_FILL,
       pillBorderRadiusPx: SHELL_ACTIVE_PILL_RADIUS_PX,
-      labelBelowPill: true,
+      showLabel: true,
+      iconColor: SHELL_NAV_ICON_ACTIVE,
     };
   }
   return {
     showPill: false,
     pillBackground: null,
     pillBorderRadiusPx: SHELL_ACTIVE_PILL_RADIUS_PX,
-    labelBelowPill: true,
+    showLabel: false,
+    iconColor: SHELL_NAV_ICON_IDLE,
   };
 }
 
@@ -160,15 +177,22 @@ export function getShellHeaderLayout(): ShellHeaderLayout {
   };
 }
 
-/** Figma bottom nav bar (~64px) + label medium. */
+/** Solace tab bar metrics (Figma 8009:2493 / pill-nav 10005:2637). */
 export type ShellNavLayout = {
-  barHeightPx: 64;
-  itemGapPx: 2;
-  iconStateWidthPx: 46;
-  iconStateHeightPx: 24;
-  labelFontSizePx: 12;
-  labelLineHeightPx: 16;
-  labelTrackingPx: 0.5;
+  /** Total reserved height: 8 + (7 + 52 + 7 + 2 border) + 8. */
+  barHeightPx: 84;
+  outerPadXPx: 23;
+  outerPadYPx: 8;
+  pillPadPx: 7;
+  pillGapPx: 6;
+  activeHeightPx: 52;
+  activePadLeftPx: 16;
+  activePadRightPx: 20;
+  activeGapPx: 8;
+  idleSizePx: 45;
+  iconSizePx: 20;
+  labelFontSizePx: 15;
+  labelFontWeight: 600;
   /** Fixed so taps aren’t stolen by overlays / overflowing content. */
   position: "fixed";
   zIndex: 50;
@@ -176,13 +200,19 @@ export type ShellNavLayout = {
 
 export function getShellNavLayout(): ShellNavLayout {
   return {
-    barHeightPx: 64,
-    itemGapPx: 2,
-    iconStateWidthPx: 46,
-    iconStateHeightPx: 24,
-    labelFontSizePx: 12,
-    labelLineHeightPx: 16,
-    labelTrackingPx: 0.5,
+    barHeightPx: 84,
+    outerPadXPx: 23,
+    outerPadYPx: 8,
+    pillPadPx: 7,
+    pillGapPx: 6,
+    activeHeightPx: 52,
+    activePadLeftPx: 16,
+    activePadRightPx: 20,
+    activeGapPx: 8,
+    idleSizePx: 45,
+    iconSizePx: 20,
+    labelFontSizePx: 15,
+    labelFontWeight: 600,
     position: "fixed",
     zIndex: 50,
   };

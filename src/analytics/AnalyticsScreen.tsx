@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, type ReactNode } from "react";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
 import {
   Box,
   MenuItem,
@@ -18,7 +18,7 @@ import {
   type MedicationImpactView,
   type RecoveryView,
 } from "@/analytics/actions";
-import type { AnalyticsTabId } from "@/analytics/tabs";
+import { getDefaultAnalyticsTab, type AnalyticsTabId } from "@/analytics/tabs";
 import type { MedicationImpactMetricId } from "@/analytics/medication-impact";
 import type { CardioRangeId } from "@/analytics/cardiovascular";
 import type { HrvRangeId, WalkingHrRangeId } from "@/analytics/recovery";
@@ -553,7 +553,7 @@ function ElectrolyteMetric({
 }
 
 export function AnalyticsScreen({ initial }: AnalyticsScreenProps) {
-  const [tab, setTab] = useState<AnalyticsTabId>("medication");
+  const [tab, setTab] = useState<AnalyticsTabId>(getDefaultAnalyticsTab());
   const [med, setMed] = useState(initial);
   const [cardio, setCardio] = useState<CardiovascularView | null>(null);
   const [recovery, setRecovery] = useState<RecoveryView | null>(null);
@@ -580,6 +580,13 @@ export function AnalyticsScreen({ initial }: AnalyticsScreenProps) {
       });
     }
   }
+
+  // The default tab (Cardiovascular) loads its data on first render, the same
+  // way it would if the chip were tapped.
+  useEffect(() => {
+    selectTab(getDefaultAnalyticsTab());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function onShiftDate(direction: "prev" | "next") {
     startTransition(async () => {

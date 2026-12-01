@@ -41,6 +41,11 @@ test.describe("FEAT-008 AC-12 Analytics Medication journey", () => {
       )
     ).toBeVisible();
 
+    // Cardiovascular opens first; switch to Medication for this journey.
+    await expect(
+      page.getByTestId("analytics-tab-cardiovascular")
+    ).toHaveAttribute("aria-selected", "true");
+    await page.getByTestId("analytics-tab-medication").click();
     await expect(page.getByTestId("analytics-tab-medication")).toHaveAttribute(
       "aria-selected",
       "true"

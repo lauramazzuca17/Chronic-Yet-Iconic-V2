@@ -17,12 +17,12 @@ describe("FEAT-008 analytics", () => {
       "../src/analytics/tabs"
     );
     expect(getAnalyticsTabs().map((t) => t.id)).toEqual([
-      "medication",
       "cardiovascular",
+      "medication",
       "recovery",
       "electrolytes",
     ]);
-    expect(getDefaultAnalyticsTab()).toBe("medication");
+    expect(getDefaultAnalyticsTab()).toBe("cardiovascular");
   });
 
   it("AC-2: Medication Impact card + Compare/with controls (Figma)", async () => {

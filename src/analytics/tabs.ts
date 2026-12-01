@@ -15,15 +15,16 @@ export type AnalyticsTab = {
 };
 
 const TABS: readonly AnalyticsTab[] = [
-  {
-    id: "medication",
-    label: "Medication",
-    labelKey: "analytics.tab.medication",
-  },
+  // Cardiovascular leads (and opens by default) — most-viewed charts.
   {
     id: "cardiovascular",
     label: "Cardiovascular",
     labelKey: "analytics.tab.cardiovascular",
+  },
+  {
+    id: "medication",
+    label: "Medication",
+    labelKey: "analytics.tab.medication",
   },
   {
     id: "recovery",
@@ -42,5 +43,5 @@ export function getAnalyticsTabs(): AnalyticsTab[] {
 }
 
 export function getDefaultAnalyticsTab(): AnalyticsTabId {
-  return "medication";
+  return "cardiovascular";
 }
